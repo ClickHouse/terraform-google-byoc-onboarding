@@ -1,6 +1,8 @@
 # ClickHouse BYOC GCP Onboarding Terraform Module
 
-This repository contains Terraform module to bootstrap a BYOC GCP project for ClickHouse Cloud.
+[![Lint](https://github.com/ClickHouse/terraform-google-byoc-onboarding/actions/workflows/lint.yaml/badge.svg)](https://github.com/ClickHouse/terraform-google-byoc-onboarding/actions/workflows/lint.yaml)
+
+This repository contains a Terraform module to bootstrap a BYOC GCP project for ClickHouse Cloud.
 
 ## Usage
 
@@ -10,14 +12,20 @@ provider "google" {
 }
 
 module "clickhouse_onboarding" {
-  source     = "github.com/ClickHouse/terraform-byoc-onboarding.git//modules/gcp?ref=<version>"
+  source     = "ClickHouse/byoc-onboarding/google"
+  version    = "<version>"
   project_id = "replace-with-your-clickhouse-byoc-project-id"
 }
 ```
 
-Replace `<version>` with the latest tag from the module's
-[releases page](https://github.com/ClickHouse/terraform-byoc-onboarding/releases)
+Replace `<version>` with the latest version from the
+[Terraform Registry](https://registry.terraform.io/modules/ClickHouse/byoc-onboarding/google)
+or the [releases page](https://github.com/ClickHouse/terraform-google-byoc-onboarding/releases)
 — always use the latest release.
+
+To source the module from GitHub instead of the registry, use
+`source = "github.com/ClickHouse/terraform-google-byoc-onboarding?ref=<version>"`
+and drop the `version` argument.
 
 ### Bring your own VPC (same project)
 
@@ -27,14 +35,16 @@ When you bring your own VPC, the PrivateLink PSC NAT subnet is **yours to create
 
 ```hcl
 module "clickhouse_onboarding" {
-  source                        = "github.com/ClickHouse/terraform-byoc-onboarding.git//modules/gcp?ref=<version>"
+  source                        = "ClickHouse/byoc-onboarding/google"
+  version                       = "<version>"
   project_id                    = "replace-with-your-clickhouse-byoc-project-id"
   include_vpc_write_permissions = false
 }
 ```
 
-Replace `<version>` with the latest tag from the module's
-[releases page](https://github.com/ClickHouse/terraform-byoc-onboarding/releases)
+Replace `<version>` with the latest version from the
+[Terraform Registry](https://registry.terraform.io/modules/ClickHouse/byoc-onboarding/google)
+or the [releases page](https://github.com/ClickHouse/terraform-google-byoc-onboarding/releases)
 — always use the latest release.
 
 If the VPC you bring instead lives in a **different** project, use the Shared VPC setup below.
@@ -45,7 +55,8 @@ If the VPC you bring lives in a **different** GCP project (the Shared VPC *host*
 
 ```hcl
 module "clickhouse_onboarding" {
-  source                            = "github.com/ClickHouse/terraform-byoc-onboarding.git//modules/gcp?ref=<version>"
+  source                            = "ClickHouse/byoc-onboarding/google"
+  version                           = "<version>"
   project_id                        = "replace-with-your-clickhouse-byoc-service-project-id"
   shared_vpc_host_project_id        = "replace-with-your-shared-vpc-host-project-id"
   shared_vpc_host_subnet_region     = "us-central1"
@@ -53,8 +64,9 @@ module "clickhouse_onboarding" {
 }
 ```
 
-Replace `<version>` with the latest tag from the module's
-[releases page](https://github.com/ClickHouse/terraform-byoc-onboarding/releases)
+Replace `<version>` with the latest version from the
+[Terraform Registry](https://registry.terraform.io/modules/ClickHouse/byoc-onboarding/google)
+or the [releases page](https://github.com/ClickHouse/terraform-google-byoc-onboarding/releases)
 — always use the latest release.
 
 The ClickHouse management SA's custom host role is read and use only: it observes the brought network and subnet, and uses the PrivateLink PSC NAT subnet you pre-create there (`compute.subnetworks.use`), allowing the service attachment in the service project to reference it. Separate grants let GKE consume the host node subnet and manage the firewall rules described below.
@@ -85,8 +97,8 @@ ClickHouse needs `storage.objects.list`, `storage.objects.get` and `storage.obje
 
 ## Outputs
 
-| Name | Description |
-|------|-------------|
+| Name | Description | Type |
+|------|-------------|------|
 | clickhouse_management_sa_name | The name of the ClickHouse Management Service Account | string |
 | clickhouse_management_sa_roles | List of role IDs assigned to the ClickHouse Management Service Account, including `clickhouseStorageObjectsRole`, which is conditioned on ClickHouse monitoring buckets | list(string) |
 | shared_vpc_enabled | Whether Shared VPC host-project resources were provisioned (true when `shared_vpc_host_project_id` is set) | bool |
@@ -136,4 +148,18 @@ ClickHouse needs `storage.objects.list`, `storage.objects.get` and `storage.obje
 | Name | Version |
 |------|---------|
 | terraform | >=1.3 |
-| google provider | >=6.38.0, <7 |
+| google provider | >=6.38.0, <8 |
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for the changes in each release.
+
+## Development
+
+CI runs `terraform fmt`, `terraform validate` and [TFLint](https://github.com/terraform-linters/tflint) on every pull request. To run the same checks locally:
+
+```sh
+terraform fmt -check -recursive
+tflint --init
+tflint --recursive --config "$PWD/.tflint.hcl"
+```
