@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `per-infra-iam` submodule for bring your own IAM. It creates the 7 service accounts of one
+  BYOC infra and their grants. Apply it once per infra, before ClickHouse creates the infra.
+  Use `source = "ClickHouse/byoc-onboarding/google//modules/per-infra-iam"`. It needs the root
+  module applied with `include_iam_write_permissions = false`.
+- The binder grants of `per-infra-iam` use an IAM Condition on
+  `iam.googleapis.com/modifiedGrantsByRole`, so ClickHouse can only grant or revoke
+  `roles/iam.workloadIdentityUser` on those service accounts.
+
 ## [3.0.0] - 2026-12-05
 
 First release from this repository. The module code is unchanged from
