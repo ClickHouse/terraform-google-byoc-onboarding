@@ -2,7 +2,7 @@
 
 [![Lint](https://github.com/ClickHouse/terraform-google-byoc-onboarding/actions/workflows/lint.yaml/badge.svg)](https://github.com/ClickHouse/terraform-google-byoc-onboarding/actions/workflows/lint.yaml)
 
-This repository contains a Terraform module to bootstrap a BYOC GCP project for ClickHouse Cloud.
+This repository contains a Terraform module to bootstrap a BYOC GCP project for ClickHouse Cloud. For bring your own IAM (BYO-IAM) onboarding, the [`per-infra-iam`](modules/per-infra-iam) submodule creates the IAM of each infra.
 
 ## Usage
 
