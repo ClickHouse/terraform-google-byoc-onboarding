@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Optional `byo-iam-org-constraint` submodule for bring your own IAM. It adds organization
+  policy custom constraints: members of `roles/iam.workloadIdentityUser` must be Kubernetes
+  service accounts of the BYOC project, and the ClickHouse service accounts cannot get token
+  creator roles. Optional rules cover Cloud Storage role members and public access prevention.
+  Policies start in dry-run; set `live_enforce = true` to enforce them. Use
+  `source = "ClickHouse/byoc-onboarding/google//modules/byo-iam-org-constraint"`.
+
 ## [3.0.0] - 2026-12-05
 
 First release from this repository. The module code is unchanged from

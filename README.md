@@ -150,6 +150,10 @@ ClickHouse needs `storage.objects.list`, `storage.objects.get` and `storage.obje
 | terraform | >=1.3 |
 | google provider | >=6.38.0, <8 |
 
+## Organization constraint for bring your own IAM (optional)
+
+When you bring your own IAM, the optional [`byo-iam-org-constraint`](modules/byo-iam-org-constraint) submodule adds organization policy custom constraints that limit which members ClickHouse can add as Workload Identity members. Your organization policy administrator applies it. ClickHouse does not.
+
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for the changes in each release.
