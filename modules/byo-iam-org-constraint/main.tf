@@ -145,23 +145,3 @@ resource "google_org_policy_policy" "public_access_prevention" {
     }
   }
 }
-
-moved {
-  from = google_org_policy_policy.this["wi"]
-  to   = google_org_policy_policy.wi
-}
-
-moved {
-  from = google_org_policy_policy.this["token"]
-  to   = google_org_policy_policy.token
-}
-
-moved {
-  from = google_org_policy_policy.this["storage"]
-  to   = google_org_policy_policy.storage[0]
-}
-
-moved {
-  from = google_org_policy_policy.this["storage_admin"]
-  to   = google_org_policy_policy.storage_admin[0]
-}
