@@ -22,7 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - With `include_iam_write_permissions = false`, `clickhouseIamRole` keeps read permissions
-  only, and `iam.serviceAccounts.actAs`, `storage.buckets.setIamPolicy`,
+  only, including the service account tag reads `iam.serviceAccounts.listEffectiveTags` and
+  `iam.serviceAccounts.listTagBindings`. `iam.serviceAccounts.actAs`, `storage.buckets.setIamPolicy`,
   `compute.subnetworks.setIamPolicy` and `cloudkms.cryptoKeys.setIamPolicy` are removed from
   their roles. Nothing changes in default mode.
 

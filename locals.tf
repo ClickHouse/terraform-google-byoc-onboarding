@@ -46,6 +46,8 @@ locals {
     "iam.serviceAccounts.get",
     "iam.serviceAccounts.getIamPolicy",
     "iam.serviceAccounts.list",
+    "iam.serviceAccounts.listEffectiveTags",
+    "iam.serviceAccounts.listTagBindings",
     "iam.roles.get",
     "iam.roles.list",
   ]
@@ -61,8 +63,6 @@ locals {
     "iam.serviceAccounts.deleteTagBinding",
     "iam.serviceAccounts.disable",
     "iam.serviceAccounts.enable",
-    "iam.serviceAccounts.listEffectiveTags",
-    "iam.serviceAccounts.listTagBindings",
     "iam.serviceAccounts.setIamPolicy",
     "iam.serviceAccounts.undelete",
     "iam.serviceAccounts.update",
