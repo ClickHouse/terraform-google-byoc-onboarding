@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-12-15
+
 ### Fixed
 
 - Broken changelog link in the README on the Terraform Registry.
@@ -33,5 +35,6 @@ v2.5.1 of terraform-byoc-onboarding; only the source address changes.
 Versions up to v2.5.1 were released from
 [terraform-byoc-onboarding](https://github.com/ClickHouse/terraform-byoc-onboarding/releases).
 
-[Unreleased]: https://github.com/ClickHouse/terraform-google-byoc-onboarding/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/ClickHouse/terraform-google-byoc-onboarding/compare/v3.0.1...HEAD
+[3.0.1]: https://github.com/ClickHouse/terraform-google-byoc-onboarding/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/ClickHouse/terraform-google-byoc-onboarding/releases/tag/v3.0.0
