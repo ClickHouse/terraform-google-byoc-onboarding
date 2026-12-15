@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Broken changelog link in the README on the Terraform Registry.
+
 ## [3.0.0] - 2026-12-05
 
 First release from this repository. The module code is unchanged from
