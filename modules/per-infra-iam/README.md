@@ -2,7 +2,7 @@
 
 This Terraform module creates the IAM of one ClickHouse BYOC infra in your GCP project: the 7 service accounts of the infra and all their grants. Use it when you bring your own IAM (BYO-IAM). ClickHouse then cannot create service accounts or custom roles, or change IAM policies in your project, except one narrow grant (the binder, see below).
 
-Use this module together with the [root onboarding module](../../) of this repository, applied with `include_iam_write_permissions = false`. See [Bring your own IAM](../../README.md#bring-your-own-iam-byo-iam).
+Use this module together with the [root onboarding module](https://github.com/ClickHouse/terraform-google-byoc-onboarding) of this repository, applied with `include_iam_write_permissions = false`. See [Bring your own IAM](https://github.com/ClickHouse/terraform-google-byoc-onboarding#bring-your-own-iam-byo-iam).
 
 > [!IMPORTANT]
 > Keep `environment = "production"` (this is the default). Do **not** change it. The other values are for internal ClickHouse use only.
