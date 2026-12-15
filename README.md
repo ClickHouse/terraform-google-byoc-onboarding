@@ -18,14 +18,9 @@ module "clickhouse_onboarding" {
 }
 ```
 
-Replace `<version>` with the latest version from the
-[Terraform Registry](https://registry.terraform.io/modules/ClickHouse/byoc-onboarding/google)
-or the [releases page](https://github.com/ClickHouse/terraform-google-byoc-onboarding/releases)
-— always use the latest release.
-
-To source the module from GitHub instead of the registry, use
-`source = "github.com/ClickHouse/terraform-google-byoc-onboarding?ref=<version>"`
-and drop the `version` argument.
+Replace `<version>` with the latest release, shown on the
+[Terraform Registry](https://registry.terraform.io/modules/ClickHouse/byoc-onboarding/google/latest)
+and the [GitHub releases page](https://github.com/ClickHouse/terraform-google-byoc-onboarding/releases).
 
 ### Bring your own VPC (same project)
 
@@ -41,11 +36,6 @@ module "clickhouse_onboarding" {
   include_vpc_write_permissions = false
 }
 ```
-
-Replace `<version>` with the latest version from the
-[Terraform Registry](https://registry.terraform.io/modules/ClickHouse/byoc-onboarding/google)
-or the [releases page](https://github.com/ClickHouse/terraform-google-byoc-onboarding/releases)
-— always use the latest release.
 
 If the VPC you bring instead lives in a **different** project, use the Shared VPC setup below.
 
@@ -64,14 +54,9 @@ module "clickhouse_onboarding" {
 }
 ```
 
-Replace `<version>` with the latest version from the
-[Terraform Registry](https://registry.terraform.io/modules/ClickHouse/byoc-onboarding/google)
-or the [releases page](https://github.com/ClickHouse/terraform-google-byoc-onboarding/releases)
-— always use the latest release.
+The custom host role of the ClickHouse management service account is read and use only: it observes the brought network and subnet, and uses the PrivateLink PSC NAT subnet you pre-create there (`compute.subnetworks.use`), allowing the service attachment in the service project to reference it. Separate grants let GKE consume the host node subnet and manage the firewall rules described below.
 
-The ClickHouse management SA's custom host role is read and use only: it observes the brought network and subnet, and uses the PrivateLink PSC NAT subnet you pre-create there (`compute.subnetworks.use`), allowing the service attachment in the service project to reference it. Separate grants let GKE consume the host node subnet and manage the firewall rules described below.
-
-Because a GKE cluster on a Shared VPC has its network in the host project, GKE also creates its firewall rules there — the master→node rule (kubelet/webhook ports) and the load-balancer health-check rules. The module therefore enables the Container API on the host project (so the host project's GKE service agent exists) and grants the service project's GKE service agent a scoped firewall role (`compute.firewalls.*` + `compute.networks.updatePolicy`) in the host project. Without this, admission webhooks and metrics-server degrade and internal load balancers (including the PrivateLink PSC ingress) never become healthy.
+Because a GKE cluster on a Shared VPC has its network in the host project, GKE also creates its firewall rules there — the control-plane-to-node rule (kubelet and webhook ports) and the load-balancer health-check rules. The module therefore enables the Container API on the host project (so the host project's GKE service agent exists) and grants the service project's GKE service agent a scoped firewall role (`compute.firewalls.*` and `compute.networks.updatePolicy`) in the host project. Without this, admission webhooks and metrics-server degrade and internal load balancers (including the PrivateLink PSC ingress) never become healthy.
 
 **Prerequisites for Shared VPC:**
 
@@ -136,7 +121,7 @@ This module creates 4 roles only when `include_iam_write_permissions` is `false`
 | shared_vpc_host_project_id | (Optional) The GCP project ID of the Shared VPC host project, when the VPC you bring lives in a different project than `project_id`. Leave empty for the standard same-project setup. When set, `shared_vpc_host_subnet_region` and `shared_vpc_host_private_subnet_id` are required | string | `""` | no |
 | shared_vpc_host_subnet_region | (Optional) The region of the Shared VPC host subnet. Required only when `shared_vpc_host_project_id` is set | string | `""` | no |
 | shared_vpc_host_private_subnet_id | (Optional) The name of the existing Shared VPC host subnet used for GKE nodes. Required only when `shared_vpc_host_project_id` is set | string | `""` | no |
-| include_tde_permissions | (Optional) Whether to let ClickHouse provision the BYOC+TDE shared resources in this project: one TDE delegate service account and one default Cloud KMS key (KEK) per infra. Grants Cloud KMS key management without any destroy permission — ClickHouse can never destroy key material. Set to `true` before enabling TDE for an infra | bool | `false` | no |
+| include_tde_permissions | (Optional) Whether to let ClickHouse provision the shared resources for Transparent Data Encryption (TDE) in this project: one TDE delegate service account and one default Cloud KMS key (KEK) per infra. Grants Cloud KMS key management without any destroy permission — ClickHouse can never destroy key material. Set to `true` before enabling TDE for an infra | bool | `false` | no |
 | include_iam_write_permissions | (Optional) Whether to let ClickHouse create service accounts and custom roles, and change IAM policies, in this project. Set to `false` when you bring your own IAM. See [Bring your own IAM](#bring-your-own-iam-byo-iam) | bool | `true` | no |
 
 ## Outputs
@@ -155,8 +140,8 @@ This module creates 4 roles only when `include_iam_write_permissions` is `false`
 
 | Name | Description |
 |------|------|
-| google_service_account.clickhouse_management_sa | Service Account to manage ClickHouse resources in BYOC project |
-| google_project_service.cloud_resource_manager | Enables Cloud Resource Manager service API |
+| google_service_account.clickhouse_management_sa | Service account to manage ClickHouse resources in the BYOC project |
+| google_project_service.cloud_resource_manager | Enables the Cloud Resource Manager API |
 | google_project_service.service_usage | Enables the Service Usage API so ClickHouse onboarding checks can read which APIs are enabled in your project |
 | google_project_service.compute_engine | Enables the Compute Engine API |
 | google_project_service.network_connectivity_api | Enables the Network Connectivity API |
@@ -167,10 +152,10 @@ This module creates 4 roles only when `include_iam_write_permissions` is `false`
 | google_project_iam_custom_role.clickhouse_vpc_role | Role to allow ClickHouse Cloud to read and use VPC resources, and to create/manage the ClickHouse-owned addresses and PrivateLink (PSC) service attachment it provisions within the VPC |
 | google_project_iam_custom_role.clickhouse_vpc_write_role | Role to allow ClickHouse Cloud to create/delete/modify the VPC network topology (networks, routes, Cloud Routers, subnets); created only when `include_vpc_write_permissions` is true |
 | google_project_iam_custom_role.clickhouse_cluster_role | Role to allow ClickHouse Cloud to manage cluster resources in your project |
-| google_project_iam_custom_role.clickhouse_storage_role | Role to allow ClickHouse Cloud to manage Object Storage buckets in your project; holds no object-level permissions |
+| google_project_iam_custom_role.clickhouse_storage_role | Role to allow ClickHouse Cloud to manage Cloud Storage buckets in your project; holds no object-level permissions |
 | google_project_iam_custom_role.clickhouse_storage_objects_role | Role holding `storage.objects.list/get/delete`, used only to empty ClickHouse monitoring buckets during infra teardown |
 | google_project_iam_custom_role.clickhouse_iam_role | Role to allow ClickHouse Cloud to manage IAM resources in your project; read permissions only when `include_iam_write_permissions` is false |
-| google_project_iam_custom_role.clickhouse_tde_role | Role to allow ClickHouse Cloud to manage the BYOC+TDE key ring, default KEK and key IAM bindings (no destroy permissions); created only when `include_tde_permissions` is true |
+| google_project_iam_custom_role.clickhouse_tde_role | Role to allow ClickHouse Cloud to manage the TDE key ring, default KEK and key IAM bindings (no destroy permissions); created only when `include_tde_permissions` is true |
 | google_project_iam_custom_role.clickhouse_dp_mgmt_role | [BYO-IAM] Project-level role of the data plane management service account of each infra; holds no permission to grant roles; bound only by `per-infra-iam`; created only when `include_iam_write_permissions` is false |
 | google_project_iam_custom_role.clickhouse_dp_mgmt_bucket_role | [BYO-IAM] Bucket role of the data plane management service account of each infra; bound only by `per-infra-iam`, with a condition on the bucket name prefix of the infra; created only when `include_iam_write_permissions` is false |
 | google_project_iam_custom_role.clickhouse_bucket_reader_role | [BYO-IAM] `storage.buckets.get` for the ClickHouse server service account of each infra; bound only by `per-infra-iam`, with a condition on the bucket name prefix of the infra; created only when `include_iam_write_permissions` is false |
@@ -197,12 +182,12 @@ This module creates 4 roles only when `include_iam_write_permissions` is `false`
 
 | Name | Version |
 |------|---------|
-| terraform | >=1.3 |
-| google provider | >=6.38.0, <8 |
+| Terraform | `>= 1.3` |
+| Google provider (`hashicorp/google`) | `>= 6.38.0, < 8` |
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for the changes in each release.
+See [CHANGELOG.md](https://github.com/ClickHouse/terraform-google-byoc-onboarding/blob/main/CHANGELOG.md) for the changes in each release.
 
 ## Development
 
@@ -210,6 +195,7 @@ CI runs `terraform fmt`, `terraform validate` and [TFLint](https://github.com/te
 
 ```sh
 terraform fmt -check -recursive
+terraform init -backend=false && terraform validate
 tflint --init
 tflint --recursive --config "$PWD/.tflint.hcl"
 ```
