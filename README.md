@@ -74,7 +74,7 @@ With the default `include_iam_write_permissions = true`, ClickHouse creates the 
 
 1. Use a GCP project that is dedicated to ClickHouse BYOC. It can hold all your BYOC infras.
 2. Set `include_iam_write_permissions = false` on this module.
-3. Apply the [`per-infra-iam`](modules/per-infra-iam/) module once for each infra, before ClickHouse creates the infra. ClickHouse gives you the spoken name of the infra.
+3. Apply the [`per-infra-iam`](https://github.com/ClickHouse/terraform-google-byoc-onboarding/tree/main/modules/per-infra-iam) module once for each infra, before ClickHouse creates the infra. ClickHouse gives you the spoken name of the infra.
 4. Tell ClickHouse to create the infra with bring your own IAM. You cannot change this setting after the infra is created.
 
 > [!IMPORTANT]
@@ -105,7 +105,7 @@ ClickHouse keeps `clickhouseWorkloadIdentityBinderRole` in both modes. `per-infr
 
 GKE node pools run as the node service account of the infra. With the default `include_iam_write_permissions = true`, `iam.serviceAccounts.actAs` stays in `clickhouseCommonRole`. IAM Conditions cannot match service account names, so that permission applies to every service account in the project. Together with `clickhouseClusterRole` (`container.clusters.create` and `container.clusters.update`), this lets ClickHouse run a node pool as any service account in the project. Keep no service accounts in the BYOC project other than ClickHouse's and the per-infra ones, and apply this module from a different project. We also recommend the organization policy `iam.disableServiceAccountKeyCreation` on the project.
 
-When `include_iam_write_permissions` is `false`, `iam.serviceAccounts.actAs` is left out of `clickhouseCommonRole`. The [`per-infra-iam`](modules/per-infra-iam/) module grants `roles/iam.serviceAccountUser` to `clickhouse-management` on the `<spoken>-gke-node` service account only.
+When `include_iam_write_permissions` is `false`, `iam.serviceAccounts.actAs` is left out of `clickhouseCommonRole`. The [`per-infra-iam`](https://github.com/ClickHouse/terraform-google-byoc-onboarding/tree/main/modules/per-infra-iam) module grants `roles/iam.serviceAccountUser` to `clickhouse-management` on the `<spoken>-gke-node` service account only.
 
 When `include_iam_write_permissions` is `false`, this module also grants `roles/container.clusterViewer` on the project to the ClickHouse data plane management (`<cell>-gke-mgmt`) and ArgoCD (`<cell>-byoc-argocd`) identities of each ClickHouse management cell. They connect to the GKE control plane of each infra over the DNS-based endpoint. These identities are the same for all infras of the project, so this module grants the role once, and a destroy of `per-infra-iam` for one infra does not remove it.
 
