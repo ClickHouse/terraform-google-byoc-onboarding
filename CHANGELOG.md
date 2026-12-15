@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `include_iam_write_permissions` variable, default `true`. Set it to `false` to bring
+  your own IAM: ClickHouse then gets no permission to create service accounts or custom
+  roles, or to change IAM policies, in the project. See "Bring your own IAM" in the README.
+- Four roles that exist only when `include_iam_write_permissions` is `false`:
+  `clickhouseDpMgmtRole`, `clickhouseDpMgmtBucketRole`, `clickhouseBucketReaderRole` and
+  `clickhouseWorkloadIdentityBinderRole`. The `per-infra-iam` submodule binds them.
+- `clickhouse_byo_iam_role_ids` output with the IDs of these roles, or null in default mode.
+- When `include_iam_write_permissions` is `false`, `roles/container.clusterViewer` on the
+  project for the ClickHouse data plane management and ArgoCD identities.
 - `per-infra-iam` submodule for bring your own IAM. It creates the 7 service accounts of one
   BYOC infra and their grants. Apply it once per infra, before ClickHouse creates the infra.
   Use `source = "ClickHouse/byoc-onboarding/google//modules/per-infra-iam"`. It needs the root
@@ -16,6 +25,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The binder grants of `per-infra-iam` use an IAM Condition on
   `iam.googleapis.com/modifiedGrantsByRole`, so ClickHouse can only grant or revoke
   `roles/iam.workloadIdentityUser` on those service accounts.
+
+### Changed
+
+- With `include_iam_write_permissions = false`, `clickhouseIamRole` keeps read permissions
+  only, including the service account tag reads `iam.serviceAccounts.listEffectiveTags` and
+  `iam.serviceAccounts.listTagBindings`. `iam.serviceAccounts.actAs`, `storage.buckets.setIamPolicy`,
+  `compute.subnetworks.setIamPolicy` and `cloudkms.cryptoKeys.setIamPolicy` are removed from
+  their roles. Nothing changes in default mode.
 
 ## [3.0.1] - 2026-12-15
 
