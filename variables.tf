@@ -46,6 +46,6 @@ variable "include_tde_permissions" {
 
 variable "include_iam_write_permissions" {
   type        = bool
-  description = "(Optional) Whether to let ClickHouse create service accounts and custom roles, and change IAM policies, in this project. Set to `false` when you bring your own IAM (BYO-IAM): you then create the IAM of each BYOC infra with the `per-infra-iam` module, and ClickHouse keeps only read access to IAM. Default is `true`."
+  description = "(Optional) Whether to let ClickHouse create service accounts and custom roles, and change IAM policies, in this project. Set to `false` when you bring your own IAM (BYO-IAM): you then create the IAM of each BYOC infra with the `per-infra-iam` module, and ClickHouse keeps only read access to IAM and the binder grant: `clickhouseWorkloadIdentityBinderRole` on 4 service accounts of each infra, limited to granting `roles/iam.workloadIdentityUser`. Default is `true`."
   default     = true
 }
